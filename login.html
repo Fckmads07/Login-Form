@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/jpeg" href="city-night.jpg">
-    <link rel="stylesheet" href="login.css?v=3">
+    <link rel="stylesheet" href="login.css?v=4">
     <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
     <title>Login</title>
     <script src="auth.js"></script>
@@ -19,12 +19,12 @@
             <h1>Login</h1>
             <p id="message" class="message" role="alert"></p>
             <div class="input-group">
-                <input type="text" id="username" placeholder="Username" autocomplete="username" required>
-                <i class="bx bxs-user"></i>
+                <input type="text" id="username" placeholder="Username" aria-label="Username" autocomplete="username" required>
+                <i class="bx bxs-user" aria-hidden="true"></i>
             </div>
             <div class="input-group">
-                <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
-                <i class="bx bxs-lock-alt"></i>
+                <input type="password" id="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+                <i class="bx bxs-lock-alt" aria-hidden="true"></i>
             </div>
             <div class="remember">
                 <label><input type="checkbox" id="remember" checked>Remember Me</label>
