@@ -79,6 +79,15 @@ body::before {
     border-color: var(--border-focus);
 }
 
+/* Clear keyboard focus: the faint border change alone is easy to miss */
+.input-group input:focus-visible,
+.btn:focus-visible,
+.wrapper a:focus-visible,
+.remember input:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+}
+
 .input-group input::placeholder {
     color: var(--text);
 }
@@ -131,6 +140,11 @@ body::before {
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     cursor: pointer;
     transition: background 0.2s, transform 0.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn, .input-group input { transition: none; }
+    .btn:active { transform: none; }
 }
 
 .btn:hover {
