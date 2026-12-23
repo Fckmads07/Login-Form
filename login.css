@@ -1,103 +1,652 @@
 :root {
-    --text: #fff;
-    --border: rgba(255, 255, 255, 0.2);
-    --border-focus: rgba(255, 255, 255, 0.6);
-    --card-bg: rgba(255, 255, 255, 0.05);
-    --error: 220, 53, 69;
-    --success: 40, 167, 69;
+    --plum-950: #0f0716;
+    --plum-900: #180b23;
+    --plum-800: #241133;
+    --plum-700: #331947;
+    --plum-600: #462560;
+    --copper-dark: #7a3e20;
+    --copper: #c87949;
+    --copper-light: #e5a373;
+    --copper-sheen: #f3c49d;
+    --lavender: #efe8fb;
+    --lavender-soft: #ccb9e6;
+    --lavender-muted: #9e86bf;
+    --mint: #6ee7b7;
+    --mint-deep: #1e9e72;
+    --error: 244, 113, 116;
+    --slab-d: 26px;
+    --ring-0: clamp(420px, 78vh, 610px);
+    --tilt-x: 2deg;
+    --tilt-y: 9deg;
+    --px: 0px;
+    --py: 0px;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    font-family: 'Space Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    padding: 16px;
-    background: #000;
+    min-height: 100svh;
+    color: var(--lavender);
+    background:
+        radial-gradient(circle at 50% 46%, rgba(124, 58, 128, 0.28) 0%, rgba(44, 20, 62, 0.45) 34%, transparent 66%),
+        radial-gradient(circle at 82% 84%, rgba(200, 121, 73, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 18% 16%, rgba(210, 190, 240, 0.12) 0%, transparent 42%),
+        linear-gradient(160deg, var(--plum-900) 0%, var(--plum-950) 65%, #0c0512 100%);
+    overflow-x: clip;
 }
 
-/* Photo de fond : couvre tout l'écran et reste fixe */
+/* Subtle architectural chamber radial grooves */
 body::before {
     content: '';
     position: fixed;
     inset: 0;
-    z-index: -1;
-    background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)),
-        url('city-night.jpg') center / cover no-repeat;
+    pointer-events: none;
+    background:
+        repeating-radial-gradient(
+            circle at 50% 50%,
+            rgba(239, 232, 251, 0.018) 0px,
+            rgba(239, 232, 251, 0.018) 1px,
+            transparent 1px,
+            transparent 48px
+        );
+    z-index: 0;
 }
 
-/* Carte */
-.wrapper {
-    width: 420px;
-    max-width: 100%;
-    padding: 30px 40px;
-    color: var(--text);
-    background: var(--card-bg);
-    border: 2px solid var(--border);
-    border-radius: 20px;
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+.vault-scene {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100svh;
+    padding: 36px 22px;
+    overflow: hidden;
 }
 
-.wrapper h1 {
-    font-size: 28px;
-    font-weight: 600;
+/* 3D perspective stage shared by lock rings and thick door slab */
+.vault-stage {
+    position: relative;
+    width: min(404px, calc(100vw - 48px));
+    perspective: 1120px;
+    perspective-origin: 50% 48%;
+    transform-style: preserve-3d;
+}
+
+/* Concentric 3D vault lock positioned behind the door */
+.vault-lock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--ring-0);
+    height: var(--ring-0);
+    transform: translate(-50%, -50%) translate3d(calc(var(--px) * -0.5), calc(var(--py) * -0.5), -6px);
+    transform-style: preserve-3d;
+    pointer-events: none;
+    transition: transform 0.35s ease-out;
+}
+
+.vault-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--ring-0) * 0.34);
+    height: calc(var(--ring-0) * 0.34);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) translateZ(-244px);
+    background:
+        radial-gradient(circle at 42% 38%, rgba(200, 121, 73, 0.28) 0%, rgba(44, 21, 61, 0.92) 56%, rgba(15, 7, 22, 0.98) 100%);
+    border: 2px solid rgba(200, 121, 73, 0.45);
+    box-shadow:
+        inset 0 0 28px rgba(15, 7, 22, 0.9),
+        0 0 42px rgba(200, 121, 73, 0.16);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
+}
+
+.vault-core::after {
+    content: '';
+    position: absolute;
+    inset: 24%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(204, 185, 230, 0.3);
+    box-shadow: inset 0 0 18px rgba(200, 121, 73, 0.2);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.vault-lock.is-armed .vault-core,
+.vault-lock.is-unlocked .vault-core {
+    border-color: rgba(110, 231, 183, 0.85);
+    background:
+        radial-gradient(circle at 50% 48%, rgba(110, 231, 183, 0.34) 0%, rgba(30, 158, 114, 0.24) 40%, rgba(24, 11, 35, 0.96) 78%);
+    box-shadow:
+        inset 0 0 32px rgba(110, 231, 183, 0.35),
+        0 0 56px rgba(110, 231, 183, 0.34);
+}
+
+.vault-lock.is-armed .vault-core::after,
+.vault-lock.is-unlocked .vault-core::after {
+    border-color: rgba(110, 231, 183, 0.8);
+    box-shadow: 0 0 22px rgba(110, 231, 183, 0.5), inset 0 0 14px rgba(110, 231, 183, 0.45);
+}
+
+/* Individual depth-layered tumbler rings */
+.vault-ring {
+    --ring-z: -62px;
+    --ring-band: 16px;
+    --ring-rest: 42deg;
+    --ring-angle: var(--ring-rest);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) translateZ(var(--ring-z)) rotateZ(var(--ring-angle));
+    transform-style: preserve-3d;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+}
+
+.vault-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-band)), #000 calc(100% - var(--ring-band) + 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-band)), #000 calc(100% - var(--ring-band) + 1px));
+    transition: opacity 0.3s ease;
+}
+
+.vault-ring::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--ring-band) + 2px);
+    border-radius: 50%;
+    border: 1px solid rgba(204, 185, 230, 0.14);
+}
+
+.ring-0 {
+    width: var(--ring-0);
+    height: var(--ring-0);
+    --ring-z: -64px;
+    --ring-band: 18px;
+    --ring-rest: -44deg;
+}
+
+.ring-0::before {
+    background: repeating-conic-gradient(
+        from -2deg,
+        rgba(229, 163, 115, 0.46) 0deg 4deg,
+        rgba(70, 37, 96, 0.55) 4deg 14deg,
+        rgba(200, 121, 73, 0.28) 14deg 18deg,
+        rgba(36, 17, 51, 0.45) 18deg 30deg
+    );
+}
+
+.ring-1 {
+    width: calc(var(--ring-0) * 0.84);
+    height: calc(var(--ring-0) * 0.84);
+    --ring-z: -112px;
+    --ring-band: 14px;
+    --ring-rest: 68deg;
+}
+
+.ring-1::before {
+    background: repeating-conic-gradient(
+        from 0deg,
+        rgba(204, 185, 230, 0.42) 0deg 2.5deg,
+        rgba(46, 23, 66, 0.45) 2.5deg 10deg,
+        rgba(229, 163, 115, 0.32) 10deg 16deg,
+        rgba(26, 12, 38, 0.42) 16deg 24deg
+    );
+}
+
+.ring-2 {
+    width: calc(var(--ring-0) * 0.68);
+    height: calc(var(--ring-0) * 0.68);
+    --ring-z: -158px;
+    --ring-band: 20px;
+    --ring-rest: -102deg;
+}
+
+.ring-2::before {
+    background: repeating-conic-gradient(
+        from 4deg,
+        rgba(200, 121, 73, 0.5) 0deg 10deg,
+        rgba(38, 18, 53, 0.5) 10deg 22deg,
+        rgba(204, 185, 230, 0.26) 22deg 25deg,
+        rgba(22, 10, 32, 0.48) 25deg 36deg
+    );
+}
+
+.ring-3 {
+    width: calc(var(--ring-0) * 0.52);
+    height: calc(var(--ring-0) * 0.52);
+    --ring-z: -202px;
+    --ring-band: 13px;
+    --ring-rest: 52deg;
+}
+
+.ring-3::before {
+    background: repeating-conic-gradient(
+        from -3deg,
+        rgba(239, 232, 251, 0.38) 0deg 6deg,
+        rgba(56, 28, 78, 0.58) 6deg 18deg,
+        rgba(229, 163, 115, 0.36) 18deg 24deg,
+        rgba(26, 12, 38, 0.5) 24deg 36deg
+    );
+}
+
+/* Alignment lug sitting at 12 o'clock on each ring */
+.ring-notch {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    width: 12px;
+    height: 22px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--copper-sheen) 0%, var(--copper) 65%, var(--copper-dark) 100%);
+    box-shadow: 0 0 10px rgba(200, 121, 73, 0.45);
+    transition: background 0.28s ease, box-shadow 0.28s ease;
+}
+
+/* Aligned valid ring snaps to 0deg and glows mint green */
+.vault-ring.is-aligned {
+    --ring-angle: 0deg;
+}
+
+.vault-ring.is-aligned::after {
+    border-color: rgba(110, 231, 183, 0.48);
+    box-shadow: 0 0 16px rgba(110, 231, 183, 0.22);
+}
+
+.vault-ring.is-aligned .ring-notch {
+    background: linear-gradient(180deg, #c6fce5 0%, var(--mint) 60%, var(--mint-deep) 100%);
+    box-shadow: 0 0 18px rgba(110, 231, 183, 0.85), 0 0 6px #d7ffef;
+}
+
+/* Fixed copper datum markers at 12 and 6 o'clock */
+.vault-datum {
+    position: absolute;
+    left: 50%;
+    width: 4px;
+    height: 26px;
+    background: linear-gradient(180deg, var(--copper-sheen), var(--copper));
+    border-radius: 2px;
+    box-shadow: 0 0 12px rgba(229, 163, 115, 0.55);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.datum-top {
+    top: -16px;
+    transform: translateX(-50%) translateZ(-48px);
+}
+
+.datum-bottom {
+    bottom: -16px;
+    transform: translateX(-50%) translateZ(-48px);
+}
+
+.vault-lock.is-armed .vault-datum,
+.vault-lock.is-unlocked .vault-datum {
+    background: linear-gradient(180deg, #d8ffef, var(--mint));
+    box-shadow: 0 0 18px rgba(110, 231, 183, 0.8);
+}
+
+/* Wrong password: rings scramble briefly out of alignment */
+.vault-lock.is-scrambled .vault-ring.ring-0 { animation: scramble-a 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.vault-lock.is-scrambled .vault-ring.ring-1 { animation: scramble-b 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.vault-lock.is-scrambled .vault-ring.ring-2 { animation: scramble-c 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.vault-lock.is-scrambled .vault-ring.ring-3 { animation: scramble-d 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+.vault-lock.is-scrambled .vault-datum {
+    background: linear-gradient(180deg, #ffd1d2, rgb(var(--error)));
+    box-shadow: 0 0 18px rgba(var(--error), 0.85);
+}
+
+.vault-lock.is-scrambled .ring-notch {
+    background: linear-gradient(180deg, #ffd1d2, rgb(var(--error)));
+    box-shadow: 0 0 16px rgba(var(--error), 0.8);
+}
+
+@keyframes scramble-a {
+    0% { transform: translate(-50%, -50%) translateZ(-64px) rotateZ(var(--ring-angle)); }
+    20% { transform: translate(-50%, -50%) translateZ(-64px) rotateZ(-34deg); }
+    52% { transform: translate(-50%, -50%) translateZ(-64px) rotateZ(26deg); }
+    78% { transform: translate(-50%, -50%) translateZ(-64px) rotateZ(-16deg); }
+    100% { transform: translate(-50%, -50%) translateZ(-64px) rotateZ(var(--ring-angle)); }
+}
+
+@keyframes scramble-b {
+    0% { transform: translate(-50%, -50%) translateZ(-112px) rotateZ(var(--ring-angle)); }
+    22% { transform: translate(-50%, -50%) translateZ(-112px) rotateZ(42deg); }
+    54% { transform: translate(-50%, -50%) translateZ(-112px) rotateZ(-32deg); }
+    80% { transform: translate(-50%, -50%) translateZ(-112px) rotateZ(18deg); }
+    100% { transform: translate(-50%, -50%) translateZ(-112px) rotateZ(var(--ring-angle)); }
+}
+
+@keyframes scramble-c {
+    0% { transform: translate(-50%, -50%) translateZ(-158px) rotateZ(var(--ring-angle)); }
+    18% { transform: translate(-50%, -50%) translateZ(-158px) rotateZ(-48deg); }
+    50% { transform: translate(-50%, -50%) translateZ(-158px) rotateZ(38deg); }
+    76% { transform: translate(-50%, -50%) translateZ(-158px) rotateZ(-14deg); }
+    100% { transform: translate(-50%, -50%) translateZ(-158px) rotateZ(var(--ring-angle)); }
+}
+
+@keyframes scramble-d {
+    0% { transform: translate(-50%, -50%) translateZ(-202px) rotateZ(var(--ring-angle)); }
+    24% { transform: translate(-50%, -50%) translateZ(-202px) rotateZ(54deg); }
+    56% { transform: translate(-50%, -50%) translateZ(-202px) rotateZ(-28deg); }
+    82% { transform: translate(-50%, -50%) translateZ(-202px) rotateZ(15deg); }
+    100% { transform: translate(-50%, -50%) translateZ(-202px) rotateZ(var(--ring-angle)); }
+}
+
+/* Hinge swings the whole thick door outward on unlock (negative rotateY) */
+.vault-hinge {
+    position: relative;
+    width: 100%;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transform: translateZ(18px) rotateY(0deg);
+    transition: transform 0.48s cubic-bezier(0.55, 0.04, 0.35, 1);
+}
+
+.vault-hinge.is-open {
+    transform: translateZ(18px) rotateY(-96deg);
+}
+
+/* Thick 3D vault door slab tilting toward the pointer */
+.vault-door {
+    position: relative;
+    width: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    will-change: transform;
+}
+
+.vault-door.is-denied {
+    animation: door-shudder 0.42s ease-out;
+}
+
+@keyframes door-shudder {
+    0%, 100% { transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateX(0); }
+    18% { transform: rotateX(var(--tilt-x)) rotateY(calc(var(--tilt-y) - 4deg)) translateX(-7px); }
+    40% { transform: rotateX(var(--tilt-x)) rotateY(calc(var(--tilt-y) + 4deg)) translateX(7px); }
+    64% { transform: rotateX(var(--tilt-x)) rotateY(calc(var(--tilt-y) - 2deg)) translateX(-4px); }
+    84% { transform: rotateX(var(--tilt-x)) rotateY(calc(var(--tilt-y) + 1deg)) translateX(2px); }
+}
+
+/* Door slab faces */
+.door-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.door-face.front {
+    position: relative;
+    padding: 36px 34px 30px;
+    transform: translateZ(calc(var(--slab-d) / 2));
+    color: var(--lavender);
+    background:
+        linear-gradient(152deg, rgba(68, 37, 94, 0.96) 0%, rgba(36, 17, 51, 0.98) 48%, rgba(23, 10, 34, 0.99) 100%);
+    border: 1.5px solid rgba(229, 163, 115, 0.55);
+    border-radius: 3px;
+    box-shadow:
+        inset 0 1px 0 rgba(243, 196, 157, 0.42),
+        inset 0 0 0 10px rgba(15, 7, 22, 0.22),
+        inset 0 0 0 11px rgba(200, 121, 73, 0.2),
+        0 26px 58px rgba(7, 2, 12, 0.72);
+}
+
+/* Corner machined rivets */
+.door-face.front::before,
+.door-face.front::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    height: 6px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 3px 3px, var(--copper-sheen) 0 1.4px, var(--copper-dark) 2.5px, transparent 3px),
+        radial-gradient(circle at calc(100% - 3px) 3px, var(--copper-sheen) 0 1.4px, var(--copper-dark) 2.5px, transparent 3px);
+}
+
+.door-face.front::before { top: 15px; }
+.door-face.front::after { bottom: 15px; }
+
+.door-face.back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg) translateZ(calc(var(--slab-d) / 2));
+    border-radius: 3px;
+    background:
+        radial-gradient(circle at 50% 50%, transparent 0 32%, rgba(200, 121, 73, 0.22) 32.5% 34%, transparent 34.5%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 10px),
+        linear-gradient(155deg, #2d173e 0%, #190c24 100%);
+    border: 1.5px solid rgba(200, 121, 73, 0.48);
+}
+
+/* Visible machined 3D thickness edges */
+.door-edge {
+    position: absolute;
+    pointer-events: none;
+    border: 1px solid rgba(243, 196, 157, 0.35);
+}
+
+.door-edge.right {
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: var(--slab-d);
+    margin-right: calc(var(--slab-d) / -2);
+    transform: rotateY(90deg);
+    background:
+        linear-gradient(
+            180deg,
+            var(--copper-dark) 0%,
+            var(--copper) 16%,
+            #4b274d 32%,
+            #2c1539 50%,
+            var(--copper-light) 68%,
+            #4a264a 84%,
+            var(--copper-dark) 100%
+        );
+    box-shadow: inset 0 0 8px rgba(15, 7, 22, 0.65);
+}
+
+/* Protruding copper locking bolts along the right slab edge */
+.door-bolt,
+.door-edge.right::before,
+.door-edge.right::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 11px;
+    height: 36px;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--copper-dark), var(--copper-sheen), var(--copper));
+    border: 1px solid rgba(15, 7, 22, 0.6);
+    box-shadow: 0 0 8px rgba(229, 163, 115, 0.35);
+    transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.door-edge.right::before { top: 20%; }
+.door-bolt { top: 50%; transform: translate(-50%, -50%); }
+.door-edge.right::after { bottom: 20%; }
+
+.vault-hinge.is-open .door-bolt,
+.vault-hinge.is-open .door-edge.right::before,
+.vault-hinge.is-open .door-edge.right::after,
+.vault-door.is-armed .door-bolt,
+.vault-door.is-armed .door-edge.right::before,
+.vault-door.is-armed .door-edge.right::after {
+    background: linear-gradient(90deg, var(--mint-deep), #d0ffeb, var(--mint));
+    box-shadow: 0 0 12px rgba(110, 231, 183, 0.78);
+}
+
+.door-edge.left {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--slab-d);
+    margin-left: calc(var(--slab-d) / -2);
+    transform: rotateY(-90deg);
+    background:
+        linear-gradient(180deg, var(--copper-dark) 0%, #31193f 22%, var(--copper) 50%, #31193f 78%, var(--copper-dark) 100%);
+    box-shadow: inset 0 0 8px rgba(15, 7, 22, 0.7);
+}
+
+.door-edge.left::before,
+.door-edge.left::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 14px;
+    height: 44px;
+    transform: translateX(-50%);
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--copper-dark), var(--copper-light), var(--copper-dark));
+    border: 1px solid rgba(15, 7, 22, 0.55);
+}
+
+.door-edge.left::before { top: 18%; }
+.door-edge.left::after { bottom: 18%; }
+
+.door-edge.top {
+    left: 0;
+    right: 0;
+    top: 0;
+    height: var(--slab-d);
+    margin-top: calc(var(--slab-d) / -2);
+    transform: rotateX(90deg);
+    background: linear-gradient(90deg, var(--copper-dark) 0%, var(--copper-light) 30%, #4b264e 65%, var(--copper) 100%);
+}
+
+.door-edge.bottom {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--slab-d);
+    margin-bottom: calc(var(--slab-d) / -2);
+    transform: rotateX(-90deg);
+    background: linear-gradient(90deg, #1b0c26 0%, var(--copper-dark) 45%, #16091f 100%);
+}
+
+/* Header & subtitle */
+.vault-header {
     text-align: center;
-    margin-bottom: 25px;
+    margin-bottom: 24px;
 }
 
-/* Champs */
+.vault-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--copper-light);
+    margin-bottom: 8px;
+}
+
+.vault-door h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--lavender);
+    line-height: 1.15;
+}
+
+/* Ring alignment status pills */
+.lock-status {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.status-dot {
+    width: 24px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(204, 185, 230, 0.22);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.status-dot.is-valid {
+    background: var(--mint);
+    box-shadow: 0 0 10px rgba(110, 231, 183, 0.72);
+}
+
+/* Form fields */
 .input-group {
     position: relative;
     width: 100%;
     height: 50px;
-    margin: 30px 0;
+    margin: 18px 0;
 }
 
 .input-group input {
     width: 100%;
     height: 100%;
-    padding: 0 45px 0 20px;
-    font-size: 16px;
-    color: var(--text);
-    background: transparent;
-    border: 2px solid var(--border);
-    border-radius: 40px;
+    padding: 0 46px 0 18px;
+    font-size: 15.5px;
+    color: var(--lavender);
+    background: rgba(15, 7, 22, 0.56);
+    border: 1.5px solid rgba(204, 185, 230, 0.28);
+    border-radius: 8px;
     outline: none;
-    transition: border-color 0.2s;
-}
-
-.input-group input:focus {
-    border-color: var(--border-focus);
-}
-
-/* Clear keyboard focus: the faint border change alone is easy to miss */
-.input-group input:focus-visible,
-.btn:focus-visible,
-.wrapper a:focus-visible,
-.remember input:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 3px;
+    transition: border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
 }
 
 .input-group input::placeholder {
-    color: var(--text);
+    color: var(--lavender-muted);
 }
 
-.input-group i {
+.input-group input:hover {
+    border-color: rgba(229, 163, 115, 0.55);
+}
+
+.input-group input:focus {
+    background: rgba(22, 10, 32, 0.8);
+    border-color: var(--copper-light);
+    box-shadow: 0 0 0 3px rgba(229, 163, 115, 0.16);
+}
+
+.input-group.is-valid input {
+    border-color: rgba(110, 231, 183, 0.75);
+}
+
+.input-group.is-valid input:focus {
+    box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.18);
+}
+
+.input-icon {
     position: absolute;
-    right: 20px;
+    right: 15px;
     top: 50%;
+    width: 20px;
+    height: 20px;
     transform: translateY(-50%);
-    font-size: 20px;
+    color: var(--copper-light);
+    pointer-events: none;
+    transition: color 0.22s ease, filter 0.22s ease;
+}
+
+.input-group.is-valid .input-icon {
+    color: var(--mint);
+    filter: drop-shadow(0 0 6px rgba(110, 231, 183, 0.55));
+}
+
+/* Clear keyboard focus ring */
+.input-group input:focus-visible,
+.btn:focus-visible,
+.vault-door a:focus-visible,
+.remember input:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 3px;
 }
 
 /* Remember Me / Forgot Password */
@@ -105,120 +654,225 @@ body::before {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 14.5px;
-    margin: -15px 0 15px;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: var(--lavender-soft);
+    margin: 4px 0 22px;
 }
 
 .remember label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     cursor: pointer;
 }
 
 .remember input {
-    accent-color: var(--text);
-    margin-right: 4px;
+    width: 15px;
+    height: 15px;
+    accent-color: var(--mint);
+    cursor: pointer;
 }
 
 .remember a {
-    color: var(--text);
+    color: var(--copper-light);
     text-decoration: none;
+    font-weight: 500;
 }
 
 .remember a:hover {
+    color: var(--copper-sheen);
     text-decoration: underline;
 }
 
-/* Bouton */
+/* Primary machined copper button */
 .btn {
     width: 100%;
-    height: 45px;
-    font-size: 16px;
+    height: 48px;
+    font-size: 15.5px;
     font-weight: 600;
-    color: #333;
-    background: #fff;
-    border: none;
-    border-radius: 40px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    letter-spacing: 0.01em;
+    color: var(--plum-950);
+    background: linear-gradient(135deg, var(--copper-sheen) 0%, var(--copper-light) 35%, var(--copper) 100%);
+    border: 1px solid rgba(255, 224, 198, 0.55);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(122, 62, 32, 0.38);
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
+    transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.2s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .btn, .input-group input { transition: none; }
-    .btn:active { transform: none; }
+.btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+    box-shadow: 0 10px 24px rgba(200, 121, 73, 0.46);
 }
 
-.btn:hover {
-    background: #e6e6e6;
+.btn:active:not(:disabled) {
+    transform: translateY(1px) scale(0.99);
 }
 
-.btn:active {
-    transform: scale(0.98);
+.btn:disabled {
+    opacity: 0.85;
+    cursor: wait;
 }
 
-/* Lien bas de page */
+.btn.is-unlocked {
+    background: linear-gradient(135deg, #c6fce5 0%, var(--mint) 60%, #43c595 100%);
+    border-color: rgba(214, 255, 238, 0.85);
+    box-shadow: 0 8px 26px rgba(110, 231, 183, 0.42);
+}
+
+/* Bottom navigation link */
 .register-link {
-    font-size: 14.5px;
+    font-size: 14px;
     text-align: center;
+    color: var(--lavender-soft);
     margin-top: 20px;
 }
 
 .register-link a {
-    color: var(--text);
+    color: var(--copper-sheen);
     font-weight: 600;
     text-decoration: none;
 }
 
 .register-link a:hover {
+    color: var(--mint);
     text-decoration: underline;
 }
 
-/* Messages d'erreur / de succès */
+/* Alert messages */
 .message {
     display: none;
     font-size: 14px;
+    line-height: 1.4;
     text-align: center;
-    padding: 10px;
-    border-radius: 10px;
-    margin-bottom: -10px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    margin-bottom: 14px;
+    font-weight: 500;
 }
 
 .message.error {
     display: block;
-    background: rgba(var(--error), 0.35);
-    border: 1px solid rgba(var(--error), 0.8);
+    color: #ffe8e9;
+    background: rgba(var(--error), 0.24);
+    border: 1.5px solid rgba(var(--error), 0.88);
+    box-shadow: 0 0 16px rgba(var(--error), 0.18);
 }
 
 .message.success {
     display: block;
-    background: rgba(var(--success), 0.35);
-    border: 1px solid rgba(var(--success), 0.8);
+    color: #dcffef;
+    background: rgba(30, 158, 114, 0.28);
+    border: 1.5px solid rgba(110, 231, 183, 0.82);
 }
 
-/* Page d'accueil */
-.wrapper.home {
+.message.info {
+    display: block;
+    color: var(--lavender);
+    background: rgba(200, 121, 73, 0.2);
+    border: 1.5px solid rgba(229, 163, 115, 0.65);
+}
+
+/* Home unlocked chamber state */
+.home .door-face.front {
     text-align: center;
+    border-color: rgba(110, 231, 183, 0.65);
+}
+
+.home-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    color: var(--mint);
+    background: rgba(110, 231, 183, 0.12);
+    border: 1.5px solid rgba(110, 231, 183, 0.72);
+    box-shadow: 0 0 22px rgba(110, 231, 183, 0.28);
+}
+
+.home-badge svg {
+    width: 26px;
+    height: 26px;
 }
 
 .home-text {
-    margin-bottom: 25px;
+    color: var(--lavender-soft);
     font-size: 15px;
+    line-height: 1.55;
+    margin: 14px 0 24px;
 }
 
+.vault-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--lavender-muted);
+    text-align: center;
+}
+
+/* Mobile adjustments starting at 360px */
 @media (max-width: 480px) {
-    .wrapper {
-        padding: 30px 20px;
+    :root {
+        --slab-d: 18px;
+        --ring-0: 420px;
+        --tilt-y: 6deg;
+    }
+
+    .vault-scene {
+        padding: 28px 18px;
+    }
+
+    .vault-stage {
+        width: calc(100vw - 44px);
+    }
+
+    .door-face.front {
+        padding: 32px 22px 26px;
+    }
+
+    .vault-door h1 {
+        font-size: 26px;
+    }
+
+    .input-group input {
+        font-size: 15px;
     }
 }
 
-/* Crédit photo */
-.photo-credit {
-    position: fixed;
-    right: 12px;
-    bottom: 8px;
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.6);
-}
+/* Reduced motion: disable animations while keeping full layout and state cues */
+@media (prefers-reduced-motion: reduce) {
+    .vault-lock,
+    .vault-ring,
+    .vault-hinge,
+    .vault-door,
+    .vault-core,
+    .vault-core::after,
+    .ring-notch,
+    .vault-datum,
+    .door-bolt,
+    .door-edge.right::before,
+    .door-edge.right::after,
+    .status-dot,
+    .input-group input,
+    .input-icon,
+    .btn {
+        transition: none !important;
+        animation: none !important;
+    }
 
-.photo-credit a {
-    color: inherit;
+    .vault-door {
+        transform: rotateX(0deg) rotateY(0deg);
+    }
+
+    .vault-lock {
+        transform: translate(-50%, -50%) translateZ(-6px);
+    }
+
+    .btn:active:not(:disabled) {
+        transform: none;
+    }
 }

@@ -1,6 +1,7 @@
 # Login Form
 
-School practice project: a login / register form in HTML, CSS and a little JavaScript, on a city-at-night background.
+School practice project: a login / register form in HTML, CSS and a little JavaScript, redesigned as a futuristic 3D vault door in deep plum, copper, light lavender and mint green.
+The thick CSS 3D card tilts toward the pointer over depth-layered concentric lock rings that align as fields validate, scramble briefly on error, and swing open in `rotateY` upon login or registration (respecting `prefers-reduced-motion`).
 
 It is a **front-end demo only**. There is no server: accounts and the session live in your own browser (`localStorage` / `sessionStorage`). Do not use a real password here.
 
@@ -14,7 +15,5 @@ Open `login.html` in a browser to start.
 
 ## Files
 
-- `login.css`: shared styles
-- `auth.js`: accounts and session in the browser (the password is stored as a SHA-256 hash)
-
-Background photo: Paulo Barcellos Jr., [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+- `login.css`: shared 3D vault styles and responsive layout
+- `auth.js`: browser-side accounts, session handling (SHA-256 hash), and 3D vault animation controller
