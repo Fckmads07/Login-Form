@@ -640,7 +640,34 @@ body::before {
     filter: drop-shadow(0 0 6px rgba(110, 231, 183, 0.55));
 }
 
+/* Show / Hide the password */
+.input-group input[type="password"],
+.input-group:has(.reveal) input {
+    padding-right: 104px;
+}
+
+.reveal {
+    position: absolute;
+    right: 42px;
+    top: 50%;
+    min-height: 32px;
+    padding: 0 10px;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--lavender-soft);
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.reveal:hover {
+    color: var(--copper-sheen);
+}
+
 /* Clear keyboard focus ring */
+.reveal:focus-visible,
 .input-group input:focus-visible,
 .btn:focus-visible,
 .vault-door a:focus-visible,

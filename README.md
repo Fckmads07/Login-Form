@@ -16,4 +16,12 @@ Open `login.html` in a browser to start.
 ## Files
 
 - `login.css`: shared 3D vault styles and responsive layout
-- `auth.js`: browser-side accounts, session handling (SHA-256 hash), and 3D vault animation controller
+- `auth.js`: browser-side accounts, session handling, and 3D vault animation controller
+
+## Password handling
+
+- PBKDF2-SHA-256, 600,000 rounds, a different random salt for each account. Accounts made before this change are upgraded at their next login.
+- Five wrong passwords pause that account for 30 seconds.
+- The same message for an unknown user and a wrong password.
+
+All of this runs in the browser, so anyone using this browser can still edit or delete the data. A real site does these checks on a server.

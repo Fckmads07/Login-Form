@@ -7,9 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="login.css?v=5">
+    <link rel="stylesheet" href="login.css?v=6">
     <title>Login</title>
-    <script src="auth.js"></script>
+    <script src="auth.js?v=6"></script>
     <script>
         if (getSession()) location.replace('home.html');
     </script>
@@ -90,6 +90,7 @@
         const userGroup = document.getElementById('group-username');
         const passGroup = document.getElementById('group-password');
         const vault = initVault();
+        initPasswordToggles();
 
         usernameInput.value = getLastUsername();
 
@@ -126,7 +127,9 @@
                 return;
             }
 
-            const result = await loginUser(username, password, remember);
+            if (form.dataset.busy) return; // le calcul du mot de passe prend un moment
+            form.dataset.busy = '1';
+            const result = await loginUser(username, password, remember).finally(() => delete form.dataset.busy);
             if (result.ok) {
                 showMessage(message, 'Vault unlocked.', 'success');
                 vault.unlock(() => location.replace('home.html'));

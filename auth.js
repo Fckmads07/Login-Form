@@ -26,18 +26,29 @@ function writeJSON(storage, key, value) {
     }
 }
 
-async function hashPassword(password) {
-    const data = new TextEncoder().encode(password);
-    if (window.crypto && crypto.subtle) {
-        const buffer = await crypto.subtle.digest('SHA-256', data);
-        return Array.from(new Uint8Array(buffer))
-            .map(b => b.toString(16).padStart(2, '0'))
-            .join('');
-    }
-    // Repli simple si crypto.subtle n'est pas disponible
-    let h = 0;
-    for (const byte of data) h = (h * 31 + byte) | 0;
-    return 'fallback-' + h;
+const NEEDS_HTTPS = 'This page must be opened over HTTPS or from your computer.';
+const ITERATIONS = 600000;
+const MAX_FAILURES = 5;
+const LOCK_MS = 30000;
+
+const toHex = buffer => Array.from(new Uint8Array(buffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+const fromHex = hex => Uint8Array.from(hex.match(/../g), h => parseInt(h, 16));
+
+// PBKDF2 : volontairement lent, avec un sel différent par compte.
+async function hashPassword(password, salt, iterations) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    return toHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(salt), iterations }, key, 256));
+}
+
+async function newCredentials(password) {
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    return { salt, iterations: ITERATIONS, passwordHash: await hashPassword(password, salt, ITERATIONS) };
+}
+
+async function checkPassword(user, password) {
+    if (user.salt) return user.passwordHash === await hashPassword(password, user.salt, user.iterations);
+    // Ancien compte : SHA-256 sans sel, remplacé à la première connexion réussie.
+    return user.passwordHash === toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password)));
 }
 
 function getUsers() {
@@ -50,6 +61,8 @@ function findUser(username) {
 }
 
 async function registerUser(username, email, password) {
+    if (!window.crypto || !crypto.subtle) return { ok: false, error: NEEDS_HTTPS };
+    const credentials = await newCredentials(password);
     if (findUser(username)) {
         return { ok: false, error: 'This username is already taken.' };
     }
@@ -57,7 +70,7 @@ async function registerUser(username, email, password) {
     users.push({
         username: username.trim(),
         email: email.trim(),
-        passwordHash: await hashPassword(password),
+        ...credentials,
         createdAt: new Date().toISOString()
     });
     if (!writeJSON(localStorage, USERS_KEY, users)) {
@@ -67,13 +80,25 @@ async function registerUser(username, email, password) {
 }
 
 async function loginUser(username, password, remember) {
+    if (!window.crypto || !crypto.subtle) return { ok: false, error: NEEDS_HTTPS };
     const user = findUser(username);
-    if (!user) {
-        return { ok: false, error: 'No account found. Please register first.' };
+    if (user && user.lockedUntil > Date.now()) {
+        const seconds = Math.ceil((user.lockedUntil - Date.now()) / 1000);
+        return { ok: false, error: `Too many attempts. Try again in ${seconds} s.` };
     }
-    if (user.passwordHash !== await hashPassword(password)) {
-        return { ok: false, error: 'Incorrect password.' };
+    const ok = Boolean(user) && await checkPassword(user, password);
+    if (user) {
+        const change = { failures: 0, lockedUntil: 0 };
+        if (!ok) {
+            change.failures = (findUser(username)?.failures || 0) + 1;
+            if (change.failures >= MAX_FAILURES) Object.assign(change, { failures: 0, lockedUntil: Date.now() + LOCK_MS });
+        } else if (user.iterations !== ITERATIONS) {
+            Object.assign(change, await newCredentials(password));
+        }
+        writeJSON(localStorage, USERS_KEY, getUsers().map(u => u.username === user.username ? { ...u, ...change } : u));
     }
+    // Même message dans les deux cas : on ne révèle pas quels comptes existent.
+    if (!ok) return { ok: false, error: 'Incorrect username or password.' };
     startSession(user.username, remember);
     return { ok: true };
 }
@@ -99,6 +124,25 @@ function clearSession() {
 
 function getLastUsername() {
     try { return localStorage.getItem(LAST_USER_KEY) || ''; } catch (e) { return ''; }
+}
+
+// Ajoute « Show / Hide » à chaque champ de mot de passe.
+function initPasswordToggles() {
+    document.querySelectorAll('input[type="password"]').forEach(input => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'reveal';
+        button.textContent = 'Show';
+        button.setAttribute('aria-label', 'Show ' + input.getAttribute('aria-label').toLowerCase());
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', () => {
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            button.textContent = show ? 'Hide' : 'Show';
+            button.setAttribute('aria-pressed', String(show));
+        });
+        input.after(button);
+    });
 }
 
 function showMessage(element, text, type) {
