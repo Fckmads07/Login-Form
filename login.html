@@ -4,46 +4,113 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/jpeg" href="city-night.jpg">
-    <link rel="stylesheet" href="login.css?v=4">
-    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="login.css?v=6">
     <title>Login</title>
-    <script src="auth.js"></script>
+    <script src="auth.js?v=6"></script>
     <script>
-        // Déjà connecté (session gardée en mémoire) : on va directement à l'accueil
         if (getSession()) location.replace('home.html');
     </script>
 </head>
 <body>
-    <div class="wrapper">
-        <form id="login-form" novalidate>
-            <h1>Login</h1>
-            <p id="message" class="message" role="alert"></p>
-            <div class="input-group">
-                <input type="text" id="username" placeholder="Username" aria-label="Username" autocomplete="username" required>
-                <i class="bx bxs-user" aria-hidden="true"></i>
+    <main class="vault-scene">
+        <div class="vault-stage" id="vault-stage">
+            <div class="vault-lock" id="vault-lock" aria-hidden="true">
+                <div class="vault-core"></div>
+                <div class="vault-ring ring-3" data-ring="3"><span class="ring-notch"></span></div>
+                <div class="vault-ring ring-2" data-ring="2"><span class="ring-notch"></span></div>
+                <div class="vault-ring ring-1" data-ring="1"><span class="ring-notch"></span></div>
+                <div class="vault-ring ring-0" data-ring="0"><span class="ring-notch"></span></div>
+                <div class="vault-datum datum-top"></div>
+                <div class="vault-datum datum-bottom"></div>
             </div>
-            <div class="input-group">
-                <input type="password" id="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
-                <i class="bx bxs-lock-alt" aria-hidden="true"></i>
-            </div>
-            <div class="remember">
-                <label><input type="checkbox" id="remember" checked>Remember Me</label>
-                <a href="#">Forgot Password?</a>
-            </div>
-            <button type="submit" class="btn">Login</button>
 
-            <div class="register-link">
-                <p>Don't have an account? <a href="register.html">Register here</a></p>
+            <div class="vault-hinge" id="vault-hinge">
+                <div class="vault-door" id="vault-door">
+                    <span class="door-edge left" aria-hidden="true"></span>
+                    <span class="door-edge right" aria-hidden="true"><span class="door-bolt"></span></span>
+                    <span class="door-edge top" aria-hidden="true"></span>
+                    <span class="door-edge bottom" aria-hidden="true"></span>
+                    <div class="door-face back" aria-hidden="true"></div>
+                    <div class="door-face front">
+                        <form id="login-form" novalidate>
+                            <header class="vault-header">
+                                <span class="vault-tag">Vault Access</span>
+                                <h1>Login</h1>
+                                <div class="lock-status" aria-hidden="true">
+                                    <span class="status-dot"></span>
+                                    <span class="status-dot"></span>
+                                    <span class="status-dot"></span>
+                                    <span class="status-dot"></span>
+                                </div>
+                            </header>
+
+                            <p id="message" class="message" role="alert"></p>
+
+                            <div class="input-group" id="group-username">
+                                <input type="text" id="username" placeholder="Username" aria-label="Username" autocomplete="username" required>
+                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="8" r="4"></circle>
+                                    <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"></path>
+                                </svg>
+                            </div>
+
+                            <div class="input-group" id="group-password">
+                                <input type="password" id="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+                                <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="4" y="11" width="16" height="9" rx="2"></rect>
+                                    <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+                                </svg>
+                            </div>
+
+                            <div class="remember">
+                                <label><input type="checkbox" id="remember" checked>Remember Me</label>
+                                <a href="#" id="forgot-link">Forgot Password?</a>
+                            </div>
+
+                            <button type="submit" class="btn">Unlock Vault</button>
+
+                            <div class="register-link">
+                                <p>Don't have an account? <a href="register.html">Register here</a></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
-        </form>
-    </div>
+        </div>
+    </main>
 
     <script>
         const form = document.getElementById('login-form');
         const message = document.getElementById('message');
         const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const userGroup = document.getElementById('group-username');
+        const passGroup = document.getElementById('group-password');
+        const vault = initVault();
+        initPasswordToggles();
 
         usernameInput.value = getLastUsername();
+
+        function syncRings() {
+            const hasUser = usernameInput.value.trim().length > 0;
+            const hasPass = passwordInput.value.length > 0;
+            const bothReady = hasUser && hasPass;
+            userGroup.classList.toggle('is-valid', hasUser);
+            passGroup.classList.toggle('is-valid', hasPass);
+            vault.setRings([hasUser, hasPass, bothReady, false]);
+        }
+
+        usernameInput.addEventListener('input', syncRings);
+        passwordInput.addEventListener('input', syncRings);
+        syncRings();
+
+        document.getElementById('forgot-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            showMessage(message, 'Local demo only: register a new account to reset access.', 'info');
+        });
 
         const params = new URLSearchParams(location.search);
         if (params.get('loggedout')) showMessage(message, 'You have been logged out.', 'success');
@@ -51,22 +118,26 @@
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = usernameInput.value.trim();
-            const password = document.getElementById('password').value;
+            const password = passwordInput.value;
             const remember = document.getElementById('remember').checked;
 
             if (!username || !password) {
                 showMessage(message, 'Please fill in all fields.', 'error');
+                vault.scramble();
                 return;
             }
 
-            const result = await loginUser(username, password, remember);
+            if (form.dataset.busy) return; // le calcul du mot de passe prend un moment
+            form.dataset.busy = '1';
+            const result = await loginUser(username, password, remember).finally(() => delete form.dataset.busy);
             if (result.ok) {
-                location.replace('home.html');
+                showMessage(message, 'Vault unlocked.', 'success');
+                vault.unlock(() => location.replace('home.html'));
             } else {
                 showMessage(message, result.error, 'error');
+                vault.scramble();
             }
         });
     </script>
-    <p class="photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:New_York_City_at_night_HDR.jpg" target="_blank" rel="noopener">Paulo Barcellos Jr.</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a></p>
 </body>
 </html>
